@@ -21,6 +21,14 @@ def post_init_hook(env):
                 user.write({'company_ids': [(4, paklink.id)]})
                 _logger.info("Assigned PakLink company to %s", user_ref)
 
+        sale_journal = env['account.journal'].search([('company_id', '=', paklink.id), ('type', '=', 'sale')], limit=1)
+        if not sale_journal:
+            try:
+                env['account.chart.template'].try_loading('generic_coa', paklink)
+                _logger.info("Loaded generic_coa chart of accounts and journals for PakLink.")
+            except Exception as e:
+                _logger.warning("Error loading chart of accounts for PakLink: %s", e)
+
     # ========================================================
     # 1. Operational Freight Orders Lifecycle Transitions
     # ========================================================
